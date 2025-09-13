@@ -141,7 +141,8 @@
     "settingsContentBlockingLevel1": "Block third-party ads and trackers",
     "settingsContentBlockingLevel2": "Block all ads and trackers",
     "settingsContentBlockingExceptions": "Ads will still be allowed on these websites:",
-    "settingsBlockScriptsToggle": "Block scripts",
+    "settingsContentSaveBrowsingHistory": "Save browser history by default",
+	"settingsBlockScriptsToggle": "Block scripts",
     "settingsBlockImagesToggle": "Block images",
     "settingsBlockedRequestCount": {
       "unsafeHTML": "So far, Min has blocked <strong></strong> ads and trackers."

@@ -33,6 +33,13 @@ function cleanupHistoryDatabase () { // removes old history entries
 setTimeout(cleanupHistoryDatabase, 20000) // don't run immediately on startup, since is might slow down searchbar search.
 setInterval(cleanupHistoryDatabase, 60 * 60 * 1000)
 
+/* save browser history settings */
+function shouldSaveToHistory(callback) {
+	ipcRenderer.invoke("get-setting", "saveBrowsingHistory").then(function(value) {
+		callback(value !== false)
+	})
+}
+
 // cache history in memory for faster searching. This actually takes up very little space, so we can cache everything.
 
 let historyInMemoryCache = []
@@ -137,6 +144,16 @@ function handleRequest (data, cb) {
   }
 
   if (action === 'updatePlace') {
+	shouldSaveToHistory(function(saveHistory) {
+		if (!saveHistory) {
+			cb({
+				result: null,
+				callbackId: callbackId
+			})
+			return
+		}
+	})
+
     db.transaction('rw', db.places, function () {
       db.places.where('url').equals(pageData.url).first(function (item) {
         var isNewItem = false

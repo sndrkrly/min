@@ -118,6 +118,56 @@ blockingExceptionsInput.addEventListener('input', function () {
   })
 })
 
+/* saving browser history settings */
+var browsingHistoryContainer = document.getElementById('tracking-level-container')
+var browsingHistoryOptions = Array.from(document.querySelectorAll('input[name=saveBrowsingHistory]'))
+
+function updateBrowsingHistoryUI (saveHistory) {
+  var radio
+  if (saveHistory === true || saveHistory === undefined) {
+    radio = document.getElementById('save-browsing-history-on')
+  } else {
+    radio = document.getElementById('save-browsing-history-off')
+  }
+  
+  if (radio) {
+    radio.checked = true
+    if (document.querySelector('#browsing-history-container .setting-option.selected')) {
+      document.querySelector('#browsing-history-container .setting-option.selected').classList.remove('selected')
+    }
+    radio.parentNode.classList.add('selected')
+  }
+}
+
+function changeBrowsingHistorySetting (saveHistory) {
+  settings.set('saveBrowsingHistory', saveHistory)
+  updateBrowsingHistoryUI(saveHistory)
+}
+
+settings.get('saveBrowsingHistory', function (value) {
+  if (value === undefined) {
+    value = true
+    settings.set('saveBrowsingHistory', true)
+  }
+  updateBrowsingHistoryUI(value)
+})
+
+if (document.getElementById('save-browsing-history-on')) {
+  document.getElementById('save-browsing-history-on').addEventListener('change', function () {
+    if (this.checked) {
+      changeBrowsingHistorySetting(true)
+    }
+  })
+}
+
+if (document.getElementById('save-browsing-history-off')) {
+  document.getElementById('save-browsing-history-off').addEventListener('change', function () {
+    if (this.checked) {
+      changeBrowsingHistorySetting(false)
+    }
+  })
+}
+
 /* content type settings */
 
 var contentTypes = {

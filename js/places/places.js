@@ -1,6 +1,8 @@
 /* global tabs */
 
 var webviews = require('webviews.js')
+var settings = require("util/settings/settings.js")
+
 const searchEngine = require('util/searchEngine.js')
 const urlParser = require('util/urlParser.js')
 
@@ -28,27 +30,38 @@ const places = {
       throw new Error('places is missing callbackId')
     }
   },
+  shouldSaveToHistory: function(callback) {
+	settings.get("saveBrowsingHistory", function(value) {
+		callback(value !== false);
+	});
+  },
   savePage: function (tabId, extractedText) {
-    /* this prevents pages that are immediately left from being saved to history, and also gives the page-favicon-updated event time to fire (so the colors saved to history are correct). */
-    setTimeout(function () {
-      const tab = tabs.get(tabId)
-      if (tab) {
-        const data = {
-          url: urlParser.removeTextFragment(urlParser.getSourceURL(tab.url)), // for PDF viewer and reader mode, save the original page URL and not the viewer URL
-          title: tab.title,
-          color: tab.backgroundColor,
-          extractedText: extractedText
-        }
+	places.shouldSaveToHistory(function(saveHistory) {
+    	if (!saveHistory) {
+      		return; // don't save if history is disabled
+    	}
+    
+    	/* this prevents pages that are immediately left from being saved to history, and also gives the page-favicon-updated event time to fire (so the colors saved to history are correct). */
+    	setTimeout(function () {
+      		const tab = tabs.get(tabId)
+      		if (tab) {
+        		const data = {
+          			url: urlParser.removeTextFragment(urlParser.getSourceURL(tab.url)), // for PDF viewer and reader mode, save the original page URL and not the viewer URL
+          			title: tab.title,
+          			color: tab.backgroundColor,
+          			extractedText: extractedText
+        		}
 
-        places.sendMessage({
-          action: 'updatePlace',
-          pageData: data,
-          flags: {
-            isNewVisit: true
-          }
-        })
-      }
-    }, 500)
+        		places.sendMessage({
+          			action: 'updatePlace',
+          			pageData: data,
+          			flags: {
+            			isNewVisit: true
+          			}
+        		})
+			}
+    	}, 500)
+  	})
   },
   receiveHistoryData: function (tabId, args) {
     // called when js/preload/textExtractor.js returns the page's text content
@@ -76,10 +89,12 @@ const places = {
       data.extractedText = ''
     }
 
-    // don't save to history if in private mode, or the page is a browser page (unless it contains the content of a normal page)
-    if (tab.private === false && !isNonIndexableInternalPage) {
-      places.savePage(tabId, data.extractedText)
-    }
+    // don't save to history if in private mode, or the save history is disabled, or the page is a browser page (unless it contains the content of a normal page)
+    places.shouldSaveToHistory(function(saveHistory) {
+		if (saveHistory && tab.private === false && !isNonIndexableInternalPage) {
+			places.savePage(tabId, data.extractedText)
+		}
+	})
   },
   deleteHistory: function (url) {
     places.sendMessage({
